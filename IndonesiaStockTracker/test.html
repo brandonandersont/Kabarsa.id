@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { margin: 20px 0; padding: 10px; border: 1px solid #ccc; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>IDX News Analyzer - API Test</h1>
+    
+    <button onclick="testAPI()">Test API Connection</button>
+    <button onclick="testScrape()">Test Scrape Endpoint</button>
+    
+    <div id="results"></div>
+
+    <script>
+        async function testAPI() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="result">Testing API connection...</div>';
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/data');
+                if (response.ok) {
+                    const data = await response.json();
+                    resultsDiv.innerHTML = `
+                        <div class="result success">
+                            <h3>✅ API Connection Successful!</h3>
+                            <p>Found ${data.articles.length} articles</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = `
+                        <div class="result error">
+                            <h3>❌ API Connection Failed</h3>
+                            <p>Status: ${response.status}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="result error">
+                        <h3>❌ Error Connecting to API</h3>
+                        <p>Error: ${error.message}</p>
+                        <p>Make sure the Flask server is running on port 8080</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testScrape() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="result">Testing scrape endpoint...</div>';
+            
+            const testData = {
+                searchType: "both",
+                stocks: ["BBCA"],
+                keywords: ["dividen"],
+                startDate: "2024-01-01",
+                endDate: "2024-12-31",
+                newsSources: ["CNBC Indonesia"]
+            };
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/scrape', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultsDiv.innerHTML = `
+                        <div class="result success">
+                            <h3>✅ Scrape Endpoint Working!</h3>
+                            <p>Message: ${data.message}</p>
+                            <p>Articles found: ${data.articles.length}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    const errorData = await response.json();
+                    resultsDiv.innerHTML = `
+                        <div class="result error">
+                            <h3>❌ Scrape Endpoint Error</h3>
+                            <p>Status: ${response.status}</p>
+                            <p>Error: ${errorData.error}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="result error">
+                        <h3>❌ Error Testing Scrape</h3>
+                        <p>Error: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

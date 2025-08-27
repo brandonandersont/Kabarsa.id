@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDX News Analyzer - Professional Market Intelligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a1a1a;
+            --secondary-color: #2d2d2d;
+            --accent-color: #007bff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --card-bg: #ffffff;
+            --sidebar-bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app-header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .app-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .app-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .app-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+
+
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 320px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem;
+            overflow-y: auto;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            max-height: 100vh;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-color) var(--sidebar-bg);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--sidebar-bg);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .collapse-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .sidebar-description {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .form-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-section-count {
+            background: var(--accent-color);
+            color: white;
+            border-radius: 12px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .radio-item input[type="radio"] {
+            accent-color: var(--accent-color);
+        }
+
+        .radio-item label {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        .btn-add {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+        }
+
+        .btn-add:hover {
+            background: var(--secondary-color);
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .tag {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tag-remove {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.8rem;
+        }
+
+        .date-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            accent-color: var(--accent-color);
+        }
+
+        .checkbox-item label {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .btn-preview {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-preview:hover {
+            background: var(--primary-color);
+        }
+
+        .progress-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--sidebar-bg);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #0056b3);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: progress-shimmer 2s infinite;
+        }
+
+        @keyframes progress-shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .btn-preview.loading {
+            position: relative;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .btn-preview.loading::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: loading-shimmer 1.5s infinite;
+        }
+
+        .btn-preview.loading .loading-spinner {
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes loading-shimmer {
+            0% {
+                left: -100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            height: 100vh;
+            max-height: 100vh;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .metric-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .metric-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--sidebar-bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-change {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .news-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .news-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .news-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .news-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .news-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .view-toggle {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .view-btn {
+            background: var(--sidebar-bg);
+            border: none;
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .view-btn.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .dropdown-select {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            min-width: 140px;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            user-select: none;
+        }
+
+        .dropdown-select:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-select span {
+            flex: 1;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .dropdown-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+            margin-top: 4px;
+        }
+
+        .dropdown-options.show {
+            display: block;
+        }
+
+        .dropdown-option {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s ease;
+        }
+
+        .dropdown-option:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-option:hover {
+            background: var(--sidebar-bg);
+        }
+
+        .dropdown-option.selected {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-refresh {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .news-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .news-tab {
+            background: none;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .news-tab.active {
+            background: var(--sidebar-bg);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .article-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: var(--card-bg);
+        }
+
+        .article-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .article-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .article-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .article-source {
+            background: var(--accent-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .article-content {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .btn-read {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-read:hover {
+            background: #0056b3;
+        }
+
+        .sentiment-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .sentiment-diamond {
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            
+            .metrics-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .news-controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- App Header -->
+    <div class="app-header">
+        <div class="app-icon">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div>
+            <h1 class="app-title">Kabarsa</h1>
+            <p class="app-subtitle">Info Cerdas Investor</p>
+        </div>
+    </div>
+
+
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3 class="sidebar-title">Search Configuration</h3>
+                <button class="collapse-btn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <p class="sidebar-description">
+                Configure your search parameters. The system will automatically detect whether to search by stocks, keywords, or both based on what you enter.
+            </p>
+
+
+
+            <!-- Stock Watchlist -->
+            <div class="form-section">
+                <h4 class="form-section-title">
+                    Stock Watchlist
+                    <span class="form-section-count" id="stockCount">3</span>
+                </h4>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="stockInput" placeholder="Add symbol">
+                    <button class="btn-add" onclick="addStock()">+</button>
+                </div>
+                <div class="tags-container" id="stockTags">
+                    <div class="tag">
+                        BBCA
+                        <button class="tag-remove" onclick="removeStock('BBCA')">×</button>
+                    </div>
+                    <div class="tag">
+                        BBRI
+                        <button class="tag-remove" onclick="removeStock('BBRI')">×</button>
+                    </div>
+                    <div class="tag">
+                        ANTM
+                        <button class="tag-remove" onclick="removeStock('ANTM')">×</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Keywords -->
+            <div class="form-section">
+                <h4 class="form-section-title">
+                    Keywords
+                    <span class="form-section-count" id="keywordCount">2</span>
+                </h4>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="keywordInput" placeholder="Add keyword">
+                    <button class="btn-add" onclick="addKeyword()">+</button>
+                </div>
+                <div class="tags-container" id="keywordTags">
+                    <div class="tag">
+                        dividen
+                        <button class="tag-remove" onclick="removeKeyword('dividen')">×</button>
+                    </div>
+                    <div class="tag">
+                        akuisisi
+                        <button class="tag-remove" onclick="removeKeyword('akuisisi')">×</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Date Range -->
+            <div class="form-section">
+                <h4 class="form-section-title">Date Range</h4>
+                <div class="date-inputs">
+                    <div>
+                        <label class="form-label small">Start Date</label>
+                        <input type="date" class="form-control" id="startDate">
+                    </div>
+                    <div>
+                        <label class="form-label small">End Date</label>
+                        <input type="date" class="form-control" id="endDate">
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Sources -->
+            <div class="form-section">
+                <h4 class="form-section-title">News Sources</h4>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="cnbc" value="CNBC Indonesia" checked>
+                        <label for="cnbc">CNBC Indonesia</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="idn" value="IDN Financials">
+                        <label for="idn">IDN Financials</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-preview" onclick="scrapeAndAnalyze()">
+                <span class="loading-spinner"></span>
+                Preview
+            </button>
+            
+            <!-- Progress Bar -->
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Initializing...</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Metrics Row -->
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <h5 class="metric-title">Total Articles</h5>
+                        <div class="metric-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                    </div>
+                    <div class="metric-value" id="totalArticles">1,247</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <h5 class="metric-title">Active Watchlist</h5>
+                        <div class="metric-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="metric-value" id="activeWatchlist">15</div>
+                </div>
+
+
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <h5 class="metric-title">Last Updated</h5>
+                        <div class="metric-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="metric-value" id="lastUpdated">2m ago</div>
+                    <p class="metric-change">Real-time Auto refresh</p>
+                </div>
+            </div>
+
+            <!-- News Analysis Section -->
+            <div class="news-section">
+                <div class="news-header">
+                    <div>
+                        <h3 class="news-title">
+                            <i class="fas fa-file-alt"></i>
+                            News Analysis
+                        </h3>
+                        <p class="news-subtitle">Real-time market intelligence</p>
+                    </div>
+                    <div class="news-controls">
+                        <div class="view-toggle">
+                            <button class="view-btn active" onclick="setView('list')">
+                                <i class="fas fa-list"></i>
+                            </button>
+                            <button class="view-btn" onclick="setView('grid')">
+                                <i class="fas fa-th"></i>
+                            </button>
+                        </div>
+                        <div class="dropdown-select" onclick="toggleDropdown()">
+                            <i class="fas fa-filter" style="color: var(--text-secondary); font-size: 0.8rem;"></i>
+                            <span id="selectedSort">Newest First</span>
+                            <i class="fas fa-chevron-down" id="dropdownArrow" style="color: var(--text-secondary); font-size: 0.7rem; margin-left: auto;"></i>
+                        </div>
+                        <div class="dropdown-options" id="sortOptions">
+                            <div class="dropdown-option" onclick="selectSort('Newest First')">Newest First</div>
+                            <div class="dropdown-option" onclick="selectSort('Oldest First')">Oldest First</div>
+                            <div class="dropdown-option" onclick="selectSort('Most Relevant')">Most Relevant</div>
+                        </div>
+                        <button class="btn-refresh" onclick="refreshNews()">
+                            <i class="fas fa-sync-alt"></i>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- News Tabs -->
+                <div class="news-tabs">
+                    <button class="news-tab active" onclick="setNewsTab('all')">All News</button>
+                    <button class="news-tab" onclick="setNewsTab('positive')">Positive</button>
+                    <button class="news-tab" onclick="setNewsTab('negative')">Negative</button>
+                    <button class="news-tab" onclick="setNewsTab('neutral')">Neutral</button>
+                    <button class="news-tab" onclick="setNewsTab('trending')">Trending</button>
+                </div>
+
+                <!-- News Articles -->
+                <div id="articlesContainer">
+                    <!-- Sample Article 1 -->
+                    <div class="article-item">
+                        <div class="article-header">
+                            <h4 class="article-title">Video: LPS Financial Festival 2025, Meriahkan Hidup Maksimalkan Cuan!</h4>
+                            <div class="article-source">CNBC Indonesia</div>
+                        </div>
+                        <div class="article-meta">
+                            <span><i class="fas fa-calendar"></i> 2025-08-26</span>
+                            <span><i class="fas fa-tag"></i> CUAN</span>
+                            <div class="sentiment-indicator">
+                                <i class="fas fa-gem sentiment-diamond"></i>
+                                None
+                            </div>
+                        </div>
+                        <p class="article-content">
+                            Video Video: LPS Financial Festival 2025, Meriahkan Hidup Maksimalkan Cuan! Lewat berbagai Educational Class yang dikemas interaktif dan fun, festival ini jadi ruang belajar seru tentang cara cerdas kelola keuangan hingga tips meraih cuan di era digital.
+                        </p>
+                        <button class="btn-read">
+                            <i class="fas fa-external-link-alt"></i>
+                            Read Original Article
+                        </button>
+                    </div>
+
+                    <!-- Sample Article 2 -->
+                    <div class="article-item">
+                        <div class="article-header">
+                            <h4 class="article-title">IHSG Turun 0,27% Kala Transaksi Tembus Rp 45,82 Triliun</h4>
+                            <div class="article-source">CNBC Indonesia</div>
+                        </div>
+                        <div class="article-meta">
+                            <span><i class="fas fa-calendar"></i> 2025-08-26</span>
+                            <span><i class="fas fa-tag"></i> CUAN</span>
+                            <div class="sentiment-indicator">
+                                <i class="fas fa-gem sentiment-diamond"></i>
+                                None
+                            </div>
+                        </div>
+                        <p class="article-content">
+                            IHSG ditutup melemah 0,27% ke level 6.678,89 pada perdagangan Selasa (26/8/2025). Volume transaksi mencapai 45,82 triliun dengan nilai transaksi yang cukup tinggi.
+                        </p>
+                        <button class="btn-read">
+                            <i class="fas fa-external-link-alt"></i>
+                            Read Original Article
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
